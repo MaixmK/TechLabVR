@@ -10,6 +10,7 @@ public class RobotController : MonoBehaviour
     public float speed = 4f;
     public float verticalSpeed = 2.5f;
     public int requiredParts = 3;
+    public GravityDemo gravityDemo;
     private Rigidbody body;
     private Vector3 startPosition, direction;
     private int parts;
@@ -26,7 +27,7 @@ public class RobotController : MonoBehaviour
     {
         float x = 0, z = 0, y = 0;
         bool restart = false;
-#if ENABLE_INPUT_SYSTEM
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
         var k = Keyboard.current;
         if (k != null)
         {
@@ -93,10 +94,12 @@ public class RobotController : MonoBehaviour
         float s = Mathf.Clamp(Screen.width / 1280f, 0.65f, 2f);
         Matrix4x4 previous = GUI.matrix;
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(s,s,1));
-        GUI.Box(new Rect(16, 16, 430, 122), "TECHLAB | EQUIPMENT TEST AREA");
+        GUI.Box(new Rect(16, 16, 460, 148), "TECHLAB | EQUIPMENT TEST AREA");
         GUI.Label(new Rect(30, 44, 400, 22), "Components: " + parts + " / " + requiredParts);
         GUI.Label(new Rect(30, 66, 400, 22), status);
         GUI.Label(new Rect(30, 92, 400, 24), "WASD / arrows | Space / Shift | R: restart");
+        if (gravityDemo != null)
+            GUI.Label(new Rect(30, 118, 430, 24), "G: drop test part | " + gravityDemo.Status);
         GUI.matrix = previous;
     }
 }

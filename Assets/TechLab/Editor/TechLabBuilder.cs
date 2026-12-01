@@ -20,6 +20,7 @@ public static class TechLabBuilder
             !EditorUtility.DisplayDialog("TechLab", "Rebuild Lab01 and overwrite generated scene/prefab?", "Rebuild", "Cancel")) return;
         EnsureFolder("Materials"); EnsureFolder("Prefabs"); EnsureFolder("Scenes");
         ConfigurePipeline();
+        EditorSettings.serializationMode = SerializationMode.ForceText;
         foreach (string tag in new[] {"Obstacle", "Collectible", "Hazard", "Finish"}) EnsureTag(tag);
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var floor = Mat("Floor", "33465A");
@@ -31,6 +32,8 @@ public static class TechLabBuilder
         var green = Mat("ComponentGreen", "29D98F");
         var red = Mat("HazardRed", "DB414B");
         var station = Mat("StationBlue", "428DFF");
+        var orange = Mat("GravityOrange", "FF9438");
+        var benchMat = Mat("BenchSurface", "8995A1");
         var env = new GameObject("Environment").transform;
         Cube("Floor", new Vector3(0,-.25f,0), new Vector3(20,.5f,24), floor, env);
         // Low walls preserve the overhead view; invisible tall colliders keep the robot inside.
@@ -51,7 +54,8 @@ public static class TechLabBuilder
         var box = player.AddComponent<BoxCollider>(); box.size = new Vector3(1.25f,.65f,1.1f);
         var rb = player.AddComponent<Rigidbody>(); rb.useGravity = false; rb.constraints = RigidbodyConstraints.FreezeRotation;
         rb.interpolation = RigidbodyInterpolation.Interpolate; rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-        player.AddComponent<RobotController>();
+        var controller = player.AddComponent<RobotController>();
+        controller.gravityDemo = BuildGravityStation(env, benchMat, dark, orange);
         Cube("Chassis", Vector3.zero,new Vector3(1.15f,.38f,1.05f),blue,player.transform,false);
         Cube("Sensor housing",new Vector3(0,.27f,.18f),new Vector3(.7f,.27f,.52f),dark,player.transform,false);
         for (int side=-1; side<=1; side+=2)
@@ -93,12 +97,59 @@ public static class TechLabBuilder
         EditorBuildSettings.scenes=buildScenes.ToArray();
         AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
         Selection.activeGameObject=player;
-        Debug.Log("TechLab Lab01 generated. Press Play; use WASD, Space, Shift, R.");
+        Debug.Log("TechLab Lab01 generated. Press Play; use WASD, Space, Shift, G (gravity test), R.");
+    }
+
+    // A separate rigid body demonstrates real gravity without changing the hover robot.
+    static GravityDemo BuildGravityStation(Transform parent, Material topMaterial, Material legMaterial, Material specimenMaterial)
+    {
+        var station = new GameObject("Gravity_Test_Station").transform;
+        station.SetParent(parent, false);
+        station.localPosition = new Vector3(4.2f, 0, -9f);
+        var top = Cube("Workbench top", new Vector3(0, 1.05f, 0),
+            new Vector3(2.5f, .18f, 1.65f), topMaterial, station);
+        top.tag = "Obstacle";
+        for (int x = -1; x <= 1; x += 2)
+            for (int z = -1; z <= 1; z += 2)
+            {
+                var leg = Cube("Workbench leg", new Vector3(x * 1.04f, .48f, z * .63f),
+                    new Vector3(.19f, .96f, .19f), legMaterial, station);
+                leg.tag = "Obstacle";
+            }
+        var specimen = Cube("Gravity_Test_Part", new Vector3(0, 3.1f, 0),
+            new Vector3(.55f, .55f, .55f), specimenMaterial, station);
+        // CreatePrimitive already supplies a non-trigger BoxCollider. Keep the parent unscaled.
+        var rb = specimen.AddComponent<Rigidbody>();
+        rb.mass = 1f;
+        rb.useGravity = true;
+        rb.isKinematic = false;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        var demo = specimen.AddComponent<GravityDemo>();
+        demo.landingSurface = top.GetComponent<Collider>();
+        return demo;
+    }
+
+    [MenuItem("TechLab/Check Lab 01 Setup")]
+    public static void CheckSetup()
+    {
+        var gravity = Object.FindFirstObjectByType<GravityDemo>();
+        var rb = gravity != null ? gravity.GetComponent<Rigidbody>() : null;
+        bool urp = GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset;
+        bool android = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android);
+        bool prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/ComponentPickup.prefab") != null;
+        bool camera = Object.FindFirstObjectByType<CinemachineCamera>() != null;
+        Debug.Log("Lab01 setup (configuration only; Play Mode testing still required):\n" +
+            "Unity: " + Application.unityVersion + "\nURP: " + urp + "\nAndroid Build Support: " + android +
+            "\nPrefab: " + prefab + "\nCinemachine: " + camera +
+            "\nDynamic gravity body: " + (rb != null && rb.useGravity && !rb.isKinematic && gravity.landingSurface != null));
+        if (!android) Debug.LogWarning("Install Android Build Support, SDK/NDK and OpenJDK using Unity Hub.");
+        if (!urp) Debug.LogError("URP is not configured. Resolve the render pipeline before submitting.");
     }
 
     static void ConfigurePipeline()
     {
-        if (GraphicsSettings.defaultRenderPipeline != null) return;
+        if (GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset) return;
         EnsureFolder("Settings");
         try
         {
@@ -122,9 +173,7 @@ public static class TechLabBuilder
         }
         catch (System.Exception e)
         {
-            Debug.LogWarning("URP configuration failed; using Built-in renderer: " + e.Message);
-            GraphicsSettings.defaultRenderPipeline = null;
-            QualitySettings.renderPipeline = null;
+            throw new System.InvalidOperationException("URP configuration failed. Check package installation.", e);
         }
     }
 
@@ -143,7 +192,7 @@ public static class TechLabBuilder
         if(m==null)
         {
             var shader=GraphicsSettings.defaultRenderPipeline != null ? Shader.Find("Universal Render Pipeline/Lit") : Shader.Find("Standard");
-            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) throw new System.InvalidOperationException("Required render shader not found.");
             m=new Material(shader); AssetDatabase.CreateAsset(m,path);
         }
         ColorUtility.TryParseHtmlString("#"+hex,out var c); m.color=c; EditorUtility.SetDirty(m); return m;
