@@ -1,0 +1,302 @@
+{
+  "name": "TechLabOpenXR",
+  "maps": [
+    {
+      "name": "Left",
+      "id": "d39904cb-c092-4071-9eb9-f7bb3b924bc8",
+      "actions": [
+        {
+          "name": "Position",
+          "type": "Value",
+          "id": "3bdc722d-e3cc-43df-9a11-9ea4950196dd",
+          "expectedControlType": "Vector3",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Rotation",
+          "type": "Value",
+          "id": "179d62d2-1ac4-43c0-b80f-39e7a09879d2",
+          "expectedControlType": "Quaternion",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Tracked",
+          "type": "Value",
+          "id": "4a00650d-62cf-4b11-8355-e447d622725b",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "AimPosition",
+          "type": "Value",
+          "id": "6ffe316b-2bad-42d0-acf2-9895da8bde69",
+          "expectedControlType": "Vector3",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "AimRotation",
+          "type": "Value",
+          "id": "9256d46f-3a42-4b91-bf06-13a2e9ca574e",
+          "expectedControlType": "Quaternion",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Grip",
+          "type": "Value",
+          "id": "3075cbb4-8c4f-47b3-b59d-37e9b43f206f",
+          "expectedControlType": "Axis",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Trigger",
+          "type": "Value",
+          "id": "17468cd4-ca84-4cb7-8bc9-deab9966afd7",
+          "expectedControlType": "Axis",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        }
+      ],
+      "bindings": [
+        {
+          "name": "",
+          "id": "d2e340ac-5911-4141-9f7a-08c21b277649",
+          "path": "<OculusTouchController>{LeftHand}/devicePosition",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Position",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "886e25c2-ec82-4945-bcb5-e8fe954de0f9",
+          "path": "<OculusTouchController>{LeftHand}/deviceRotation",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Rotation",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "64d3cdec-5b79-4adf-967c-e95b1379cb61",
+          "path": "<OculusTouchController>{LeftHand}/isTracked",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Tracked",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "77a0c0ef-fa2b-4aa1-a1fd-744d7df53701",
+          "path": "<OculusTouchController>{LeftHand}/pointerPosition",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "AimPosition",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "4c73a719-17af-4a85-acec-2bba438c05bc",
+          "path": "<OculusTouchController>{LeftHand}/pointerRotation",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "AimRotation",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "081c7c06-0c3f-4c37-a9b8-042b738579ab",
+          "path": "<OculusTouchController>{LeftHand}/grip",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Grip",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "b845927e-900b-431b-b95f-273e6eb38a9e",
+          "path": "<OculusTouchController>{LeftHand}/trigger",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Trigger",
+          "isComposite": false,
+          "isPartOfComposite": false
+        }
+      ]
+    },
+    {
+      "name": "Right",
+      "id": "b181a77d-822f-49ce-8c8b-6b40dc8aac29",
+      "actions": [
+        {
+          "name": "Position",
+          "type": "Value",
+          "id": "0f9560ab-36f5-470e-9dfb-b1f87bd6bfd1",
+          "expectedControlType": "Vector3",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Rotation",
+          "type": "Value",
+          "id": "bd4f82e7-a7ef-4248-afad-7f74fa7e711d",
+          "expectedControlType": "Quaternion",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Tracked",
+          "type": "Value",
+          "id": "22513e8e-accb-4871-beea-2dea1e5f34f8",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "AimPosition",
+          "type": "Value",
+          "id": "3c79dac1-7bfa-45ba-8e5e-c36f3b607f49",
+          "expectedControlType": "Vector3",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "AimRotation",
+          "type": "Value",
+          "id": "0a274702-1646-4af2-8e47-1a2873cd20e7",
+          "expectedControlType": "Quaternion",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Grip",
+          "type": "Value",
+          "id": "91fa9157-bcf5-4ed0-9862-a0da6db46553",
+          "expectedControlType": "Axis",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Trigger",
+          "type": "Value",
+          "id": "a4b5f039-afbd-4ba4-bdaa-6ec2fa834350",
+          "expectedControlType": "Axis",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        }
+      ],
+      "bindings": [
+        {
+          "name": "",
+          "id": "c0c2d7b0-39a7-4e1c-976e-ba8c257938d4",
+          "path": "<OculusTouchController>{RightHand}/devicePosition",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Position",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "7e78160b-ea8f-4cd3-827f-b481f52fb63d",
+          "path": "<OculusTouchController>{RightHand}/deviceRotation",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Rotation",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "3f906a28-155f-4160-859d-0bc2417cad91",
+          "path": "<OculusTouchController>{RightHand}/isTracked",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Tracked",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "f0c11243-1c60-4cfe-b75f-cfade56232b0",
+          "path": "<OculusTouchController>{RightHand}/pointerPosition",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "AimPosition",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "b010c552-57a0-4696-aa74-d0289e8eb240",
+          "path": "<OculusTouchController>{RightHand}/pointerRotation",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "AimRotation",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "8b53473b-b98c-4558-b4e7-55cc63f0a5c2",
+          "path": "<OculusTouchController>{RightHand}/grip",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Grip",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "3fc23d85-f73f-4c86-9c8e-f90c1a846478",
+          "path": "<OculusTouchController>{RightHand}/trigger",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Trigger",
+          "isComposite": false,
+          "isPartOfComposite": false
+        }
+      ]
+    }
+  ],
+  "controlSchemes": []
+}
