@@ -15,6 +15,7 @@ using CommonUsages = UnityEngine.XR.CommonUsages;
 [DefaultExecutionOrder(-300)]
 public class TechLabXRInput : MonoBehaviour
 {
+    public Lab03Tablet tablet; // Optional, assigned only in Lab03.
     public Camera head;
     public Transform trackingSpace;
     public XRDirectInteractor left, right;
@@ -122,18 +123,25 @@ public class TechLabXRInput : MonoBehaviour
             SetXRBackground(tracked);
             lastTracked=tracked;
         }
+        if(tablet) tablet.PollToggle(tracked);
         if (leftRay) leftRay.enabled=tracked;
         if (rightRay) rightRay.enabled=tracked;
         if (leftBeam) leftBeam.enabled=tracked;
         if (rightBeam) rightBeam.enabled=tracked;
-        if (aimLine) aimLine.enabled=!tracked;
-        if (xrStatus) xrStatus.gameObject.SetActive(tracked);
+        if (aimLine) aimLine.enabled=!tracked && !(tablet && tablet.IsOpen);
+        if (xrStatus) xrStatus.gameObject.SetActive(tracked && !(tablet && tablet.IsOpen));
         if (tracked) UpdateTracked(h); else UpdateDesktop();
     }
     void UpdateDesktop()
     {
         var k=Keyboard.current; var m=Mouse.current;
         if(k==null || m==null) return;
+        if(tablet && tablet.IsOpen)
+        {
+            lockMouse=false;
+            SetGrip(left,false,ref leftGrip); SetGrip(right,false,ref rightGrip);
+            tablet.DesktopFrame(); return;
+        }
         if(k.escapeKey.wasPressedThisFrame) { lockMouse=false; Cursor.lockState=CursorLockMode.None; Cursor.visible=true; }
         if(m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame)
         { lockMouse=true; Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; }
@@ -159,6 +167,7 @@ public class TechLabXRInput : MonoBehaviour
         Ray ray=new Ray(head.transform.position,head.transform.forward);
         bool hit=Hit(ray,aimLength,active,out RaycastHit target);
         var pickup=hit?target.collider.GetComponentInParent<XRGrabInteractable>():null;
+        if(tablet && pickup)tablet.InspectTarget(pickup);
         bool holding=active.hasSelection;
         if(!holding && pickup!=null) reach=Mathf.Clamp(Vector3.Distance(ray.origin,pickup.transform.position),.3f,aimLength);
         // Scroll wheel is the simulated controller's forward/back motion.
@@ -186,7 +195,7 @@ public class TechLabXRInput : MonoBehaviour
         if(Time.unscaledTime >= nextDiagnostic)
         {
             nextDiagnostic=Time.unscaledTime+.2f;
-            if(xrStatus) xrStatus.text="OPENXR | Grip / click: grab; release: drop\nL: "+leftState.status+"\nR: "+rightState.status;
+            if(xrStatus) xrStatus.text=(tablet?"LAB 03 | A / Tab: tablet\n":"OPENXR | Grip / click: grab; release: drop\n")+"L: "+leftState.status+"\nR: "+rightState.status;
         }
     }
     void ResetHand(XRDirectInteractor direct, XRRayInteractor ray, HandState state)
@@ -213,6 +222,7 @@ public class TechLabXRInput : MonoBehaviour
         {
             ResetHand(hand,far,state);
             if(beam) beam.enabled=false;
+            if(tablet)tablet.TrackingLost(node);
             state.status="NO POSE (check Touch profile)";
             return;
         }
@@ -240,6 +250,15 @@ public class TechLabXRInput : MonoBehaviour
         var pickup=hit?info.collider.GetComponentInParent<XRGrabInteractable>():null;
         bool floorHit=hit && info.collider.gameObject==floor.gameObject;
         bool input=grip||trigger;
+        if(tablet && node==XRNode.RightHand && pickup && !tablet.IsOpen) tablet.InspectTarget(pickup);
+        if(tablet && tablet.IsOpen)
+        {
+            SetGrip(hand,false,ref state.directPressed); SetGrip(far,false,ref state.rayPressed);
+            state.selectedMode=0; state.previousInput=input;
+            if(beam)beam.enabled=false;
+            tablet.XRFrame(node,far.transform,hand.transform,input);
+            state.status="UI mode"; return;
+        }
         // The trigger also supports Meta's mouse click. A trigger on the floor is teleport only.
         if(input && !state.previousInput)
         {
@@ -313,10 +332,10 @@ public class TechLabXRInput : MonoBehaviour
     void OnDisable(){SetXRBackground(false);if(xrActions)xrActions.Disable();Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
     void OnGUI()
     {
-        if(tracked)return;
+        if(tracked || (tablet && tablet.IsOpen))return;
         float scale=Mathf.Clamp(Screen.width/1280f,.65f,1.7f); var old=GUI.matrix;
         GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1));
-        GUI.Box(new Rect(14,14,475,128),"TECHLAB VR | LAB 02 / DESKTOP XR");
+        GUI.Box(new Rect(14,14,475,128),tablet?"TECHLAB VR | LAB 03 / TAB: TABLET":"TECHLAB VR | LAB 02 / DESKTOP XR");
         GUI.Label(new Rect(26,39,450,22),"WASD: move | Mouse: look | LMB: grip / release");
         GUI.Label(new Rect(26,61,450,22),"Wheel: reach | RMB / T: teleport | 1/2: left/right hand");
         GUI.Label(new Rect(26,83,450,22),"F8: reset | Esc: unlock mouse | Hand: "+(useLeft?"LEFT":"RIGHT"));
