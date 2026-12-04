@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/TechLab/Scenes/Lab04.unity
     guid: e15b3b7578d4fa846a7e39893ed043ee
+  - enabled: 1
+    path: Assets/TechLab/Scenes/Lab05.unity
+    guid: ac3a4a49abb4c684a8a7d1cd89114324
   m_configObjects:
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 12f3403059d072844aa9b81cf4feeb26, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 1c749b7f108249c4c97dece816fa0a94, type: 2}
